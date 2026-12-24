@@ -67,6 +67,22 @@ export function useMarket() {
   return { ...loaded, coins }
 }
 
+/** Live rows for certain coins, including ones outside the top 100. */
+export function useCoins(ids: string[]) {
+  const market = useMarket()
+  const missing = market.coins.length ? [...new Set(ids)].filter((id) => !market.coins.some((c) => c.id === id)).sort() : []
+  const extra = useGecko<MarketCoin[]>(missing.length
+    ? `/coins/markets?vs_currency=usd&ids=${missing.map(encodeURIComponent).join()}&sparkline=true&price_change_percentage=1h,24h,7d`
+    : null, 60_000)
+  const byId = useMemo(
+    () => new Map([...market.coins, ...(extra.data ?? [])].filter((c) => c.current_price != null).map((c) => [c.id, c])),
+    [market.coins, extra.data],
+  )
+  // CoinGecko answered, and it has no price for these.
+  const unknown = extra.data ? missing.filter((id) => !byId.has(id)) : []
+  return { ...market, error: market.error ?? extra.error, byId, unknown }
+}
+
 /** Added up from the coins on screen. CoinGecko's own total can lag and contradict them. */
 export function totalOf(coins: MarketCoin[]) {
   if (!coins.length) return null
@@ -75,9 +91,6 @@ export function totalOf(coins: MarketCoin[]) {
   for (const c of coins) { now += c.market_cap; before += c.market_cap / (1 + changeOf(c, '24h') / 100) }
   return { value: now, change: (now / before - 1) * 100 }
 }
-
-interface TrendingAnswer { coins: { item: { id: string; name: string; symbol: string; small: string } }[] }
-export const useTrending = () => useGecko<TrendingAnswer>('/search/trending').data?.coins.map((c) => c.item) ?? []
 
 export interface Mood { value: number; label: string }
 /** Fear and Greed Index from alternative.me. */

@@ -10,7 +10,7 @@ export function SaveButton({ id, name, className }: { id: string; name: string; 
       aria-pressed={on}
       aria-label={on ? `Remove ${name} from saved` : `Save ${name}`}
       onClick={(event) => { event.stopPropagation(); toggleSaved(id) }}
-      className={cn('grid size-10 shrink-0 place-items-center rounded-md transition-transform active:scale-90 motion-reduce:transition-none', className)}
+      className={cn('grid size-10 shrink-0 place-items-center transition-transform active:scale-90 motion-reduce:transition-none', className)}
     >
       {on ? <FaStar size={16} /> : <FaRegStar size={16} />}
     </button>

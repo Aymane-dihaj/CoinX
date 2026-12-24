@@ -5,35 +5,38 @@ import { openSearch } from './CoinSearch'
 
 const LINKS = [
   ['/dashboard', 'Dashboard'],
+  ['/portfolio', 'Portfolio'],
   ['/compare', 'Compare'],
   ['/saved', 'Saved'],
+  ['/alerts', 'Alerts'],
   ['/latest_news', 'News'],
 ] as const
 
 const mac = /Mac|iPhone|iPad/.test(navigator.platform)
 
-/** Takes its colours from the page around it. `mark` is the colour of the X. */
-export function SiteNav({ className, mark = '#FFD700' }: { className?: string; mark?: string }) {
+export function SiteNav() {
   const [open, setOpen] = useState(false)
   return (
-    <header className={cn('relative z-30 font-sora', className)}>
-      <div className="flex h-16 items-center gap-6 px-4 md:px-6">
-        <Link to="/" className="text-2xl font-bold tracking-tight">Coin<span style={{ color: mark }}>X</span></Link>
-        <nav aria-label="Main" className="hidden items-center gap-1 text-sm md:flex">
+    <header className="relative z-30">
+      <div className="flex h-[72px] items-center gap-5 px-4 md:px-6">
+        <Link to="/" aria-label="CoinX, home" className="flex items-center text-[26px] font-extrabold leading-none tracking-tight" style={{ fontStretch: '112%' }}>
+          Coin<span className="ml-0.5 bg-ink px-1.5 py-1 text-track">X</span>
+        </Link>
+        <nav aria-label="Main" className="ml-3 hidden items-center text-[15px] font-semibold lg:flex">
           {LINKS.map(([to, label]) => (
-            <NavLink key={to} to={to} className={({ isActive }) => cn('rounded-md px-3 py-2 transition-opacity hover:opacity-100', isActive ? 'font-semibold' : 'opacity-70')}>{label}</NavLink>
+            <NavLink key={to} to={to} className={({ isActive }) => cn('flex h-11 items-center px-3.5', isActive ? 'bg-ink text-track' : 'hover:bg-under')}>{label}</NavLink>
           ))}
         </nav>
-        <button type="button" onClick={openSearch} className="ml-auto flex h-10 items-center gap-3 rounded-lg border border-current/20 px-3 text-sm" style={{ borderColor: 'color-mix(in srgb, currentColor 28%, transparent)' }}>
-          <span>Find a coin</span>
-          <kbd className="hidden font-sora text-xs opacity-70 md:inline">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
+        <button type="button" onClick={() => openSearch()} className="ml-auto flex h-11 items-center gap-4 border-2 border-ink px-4 text-[15px] font-semibold hover:bg-under">
+          Find a coin
+          <kbd className="hidden font-sans text-sm font-medium md:inline">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
         </button>
-        <button type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)} className="h-10 text-sm font-semibold md:hidden">{open ? 'Close' : 'Menu'}</button>
+        <button type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)} className="h-11 font-bold lg:hidden">{open ? 'Close' : 'Menu'}</button>
       </div>
       {open && (
-        <nav id="site-menu" aria-label="Main" className="absolute inset-x-0 top-16 grid bg-background px-4 pb-4 shadow-xl md:hidden">
+        <nav id="site-menu" aria-label="Main" className="on-ink absolute inset-x-0 top-[72px] grid bg-ink px-4 pb-6 pt-2 text-track lg:hidden">
           {LINKS.map(([to, label]) => (
-            <NavLink key={to} to={to} onClick={() => setOpen(false)} className={({ isActive }) => cn('border-b border-border py-4 text-lg', isActive && 'font-semibold')}>{label}</NavLink>
+            <NavLink key={to} to={to} onClick={() => setOpen(false)} className={({ isActive }) => cn('headline border-b border-border py-4 text-3xl', isActive && 'underline decoration-4 underline-offset-8')}>{label}</NavLink>
           ))}
         </nav>
       )}

@@ -74,7 +74,7 @@ export function TreemapCell({
         height: `${height * 100}%`,
         backgroundColor: tile.color,
         color: tile.textColor,
-        borderRadius: 5,
+        borderRadius: 0,
         pointerEvents: present ? "auto" : "none",
       }}
       initial={{ opacity: 0 }}

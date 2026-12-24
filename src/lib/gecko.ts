@@ -1,6 +1,8 @@
 // One door to CoinGecko. Every page goes through here so answers are shared,
 // and a rate limit (429) falls back to the last good answer instead of a blank page.
-const BASE = 'https://api.coingecko.com/api/v3'
+import { CACHE, write } from './store'
+
+const BASE ='https://api.coingecko.com/api/v3'
 const KEY = import.meta.env.VITE_API_KEY as string | undefined
 const FRESH_MS = 55_000
 
@@ -14,7 +16,7 @@ export function lastKnown<T>(path: string): Stamped<T> | null {
   const hit = memory.get(path)
   if (hit) return hit as Stamped<T>
   try {
-    const raw = localStorage.getItem(`cx:${path}`)
+    const raw = localStorage.getItem(CACHE + path)
     if (raw) return JSON.parse(raw) as Stamped<T>
   } catch { /* storage can be blocked */ }
   return null
@@ -22,7 +24,7 @@ export function lastKnown<T>(path: string): Stamped<T> | null {
 
 function keep(path: string, value: Stamped<unknown>) {
   memory.set(path, value)
-  try { localStorage.setItem(`cx:${path}`, JSON.stringify(value)) } catch { /* full or blocked */ }
+  write(CACHE + path, value)
 }
 
 async function ask<T>(path: string): Promise<Stamped<T>> {
