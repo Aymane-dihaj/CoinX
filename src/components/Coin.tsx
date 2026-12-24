@@ -2,7 +2,7 @@ import { useState } from 'react'
 import TrendingDownRoundedIcon from '@mui/icons-material/TrendingDownRounded';
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { FaRegStar, FaStar } from "react-icons/fa";
 import { addItemToSaveList, removeItemFromSaveList } from '../pages/Saved';
 

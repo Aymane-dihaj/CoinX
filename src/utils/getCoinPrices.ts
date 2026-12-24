@@ -1,21 +1,7 @@
-import axios from "axios";
-import toast from "react-hot-toast";
+import toast from 'react-hot-toast'
+import { gecko } from '@/lib/gecko'
 
-
-export const getCoinPrices = async (id: string | undefined, days: number, type: string) => {
-    const API_KEY = 'CG-s11MMzhxkicsqsodRw1ZaHtZ';
-    const prices = axios.get(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=${days}?x_cg_demo_api_key=${API_KEY}`)
-    .then((response) => {
-        if (response.data){
-            if (type === "market_caps")
-                return response.data.market_caps;
-            else if (type === "total_volumes")
-                return response.data.total_volumes;
-            else
-                return response.data.prices;
-        }
-    }).catch((e) => {
-        toast.error(e.message);
-    })
-    return prices;
-}
+export const getCoinPrices = (id: string | undefined, days: number, type: string) =>
+  gecko<any>(`/coins/${id}/market_chart?vs_currency=usd&days=${days}`)
+    .then(({ data }) => (type === 'market_caps' ? data.market_caps : type === 'total_volumes' ? data.total_volumes : data.prices))
+    .catch((error: Error) => { toast.error(`${error.message}. Try again in a minute.`) })

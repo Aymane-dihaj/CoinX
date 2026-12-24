@@ -1,18 +1,8 @@
-import axios from "axios";
-import toast from "react-hot-toast";
+import toast from 'react-hot-toast'
+import { gecko } from '@/lib/gecko'
+import { MARKETS } from '@/lib/market'
 
-export const getAllCoins = () => {
-  
-  const API_KEY = 'CG-s11MMzhxkicsqsodRw1ZaHtZ';
-  const coins = axios
-    .get(
-      `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc?x_cg_demo_api_key=${API_KEY}`)
-    .then((response) => {
-      return response.data;
-    })
-    .catch((error) => {
-      toast.error(error.message + ', Try again Later!');
-    });
-
-  return coins;
-};
+export const getAllCoins = () =>
+  gecko<any>(MARKETS)
+    .then((answer) => answer.data)
+    .catch((error: Error) => { toast.error(`${error.message}. Try again in a minute.`) })

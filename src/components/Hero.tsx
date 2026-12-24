@@ -1,5 +1,5 @@
 import DashboardBtn from './ui/DashboardBtn'
-import {easeInOut, motion} from 'framer-motion'
+import {easeInOut, motion} from 'motion/react'
 import { Link } from 'react-router-dom'
 
 const Hero = () => {
@@ -57,7 +57,7 @@ const Hero = () => {
         initial={{y: -20,}}
         animate={{y: 0}}
         transition={{
-          type: 'smooth',
+          type: 'tween',
           repeatType: 'mirror',
           duration: 2,
           repeat: Infinity,
