@@ -8,7 +8,8 @@ import Home from './pages/Home'
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const CoinPage = lazy(() => import('./pages/CoinPage'))
 const ComparePage = lazy(() => import('./pages/ComparePage'))
-const Saved = lazy(() => import('./pages/Saved'))
+const Play = lazy(() => import('./pages/Play'))
+const Saved =lazy(() => import('./pages/Saved'))
 const Portfolio = lazy(() => import('./pages/Portfolio'))
 const Alerts = lazy(() => import('./pages/Alerts'))
 const News = lazy(() => import('./pages/News'))
@@ -30,7 +31,8 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/coin/:id" element={<CoinPage />} />
           <Route path="/compare" element={<ComparePage />} />
-          <Route path="/saved" element={<Saved />} />
+          <Route path="/play" element={<Play />} />
+          <Route path="/saved"element={<Saved />} />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/alerts" element={<Alerts />} />
           <Route path="/latest_news" element={<News />} />

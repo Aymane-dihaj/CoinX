@@ -11,7 +11,7 @@ import { motionTokensV2 as motionTokens } from "../lib/motion-tokens";
 import styles from "./command-palette.module.css";
 
 export interface CommandItem { id: string; label: string; description?: string; group?: string; keywords?: string[]; icon?: ReactNode; shortcut?: string; }
-export interface CommandPaletteProps { items: CommandItem[]; placeholder?: string; onSelect?: (item: CommandItem) => void; onClose?: () => void; label?: string; /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean; }
+export interface CommandPaletteProps { items: CommandItem[]; placeholder?: string; onSelect?: (item: CommandItem) => void; onClose?: () => void; label?: string; /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean; /** Hears what is typed, so the caller can look for more items. */ onQuery?: (query: string) => void; }
 
 const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
 const leave: Transition = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] };
@@ -89,9 +89,10 @@ function Highlighted({ text, ranges }: { text: string; ranges: Range[] }) {
 /** "⌘ K" or "Shift+D" becomes one keycap per key. */
 const keysOf = (shortcut: string) => shortcut.split(/\s+|\+(?=.)/).filter(Boolean);
 
-export function CommandPalette({ items, placeholder = "Search commands", onSelect, onClose, label = "Command palette", autoFocus = false }: CommandPaletteProps) {
+export function CommandPalette({ items, placeholder = "Search commands", onSelect, onClose, label = "Command palette", autoFocus = false, onQuery }: CommandPaletteProps) {
   const inputId = useId();
   const [query, setQuery] = useState("");
+  useEffect(() => { onQuery?.(query); }, [query, onQuery]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [listHeight, setListHeight] = useState<number | "auto">("auto");
   const reduced = useReducedMotion();

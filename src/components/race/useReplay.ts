@@ -9,18 +9,20 @@ export function useReplay(track: RefObject<TrackHandle | null>, ms = 14_000) {
   const [step, setStep] = useState(LAST)
   const [playing, setPlaying] = useState(false)
   const head = useRef(LAST)
+  const goal = useRef(LAST)
 
   useEffect(() => {
     if (!playing) return
     let id = 0
     let before = performance.now()
     const tick = (now: number) => {
-      head.current = Math.min(LAST, head.current + (Math.min(100, now - before) / ms) * LAST)
+      const end = goal.current
+      head.current = Math.min(end, head.current + (Math.min(100, now - before) / ms) * LAST)
       before = now
       track.current?.setHead(head.current)
       // Text and lists only need a few updates a second.
-      setStep((shown) => { const at = Math.floor(head.current); return at === LAST || at - shown >= 4 || at < shown ? at : shown })
-      if (head.current >= LAST) setPlaying(false)
+      setStep((shown) => { const at = Math.floor(head.current); return at === end || at - shown >= 4 || at < shown ? at : shown })
+      if (head.current >= end) setPlaying(false)
       else id = requestAnimationFrame(tick)
     }
     id = requestAnimationFrame(tick)
@@ -28,11 +30,16 @@ export function useReplay(track: RefObject<TrackHandle | null>, ms = 14_000) {
   }, [playing, ms, track])
 
   const seek = (to: number) => { setPlaying(false); head.current = to; setStep(to); track.current?.setHead(to) }
+  /** Runs one part of the track. With reduced motion it goes straight to the end of that part. */
+  const run = (from: number, to: number) => {
+    seek(reduce ? to : from)
+    goal.current = to
+    if (!reduce) setPlaying(true)
+  }
   const play = () => {
     if (playing) { setPlaying(false); return }
     if (reduce) { seek(step >= LAST ? 0 : Math.min(LAST, step + 24)); return }
-    if (head.current >= LAST) { head.current = 0; setStep(0) }
-    setPlaying(true)
+    run(head.current >= LAST ? 0 : head.current, LAST)
   }
-  return { step, playing, reduce, seek, play }
+  return { step, playing, reduce, seek, run, play }
 }

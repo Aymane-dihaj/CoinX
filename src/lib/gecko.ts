@@ -30,7 +30,8 @@ function keep(path: string, value: Stamped<unknown>) {
 async function ask<T>(path: string): Promise<Stamped<T>> {
   const url = new URL(BASE + path)
   if (KEY) url.searchParams.set('x_cg_demo_api_key', KEY)
-  const response = await fetch(url)
+  // When CoinGecko limits requests it also blocks the browser from reading why, so the fetch itself fails.
+  const response = await fetch(url).catch(() => { throw new Error(navigator.onLine ? 'CoinGecko is limiting requests' : 'You are offline') })
   if (!response.ok) {
     throw new Error(response.status === 429 ? 'CoinGecko is limiting requests' : `CoinGecko answered ${response.status}`)
   }
