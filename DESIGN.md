@@ -55,6 +55,7 @@ One family, Archivo.
 | `Button`, `ButtonLink` | `ink` for the main action, `line` for the others |
 | `Segmented` | One choice out of a few |
 | `Field` | Number and text input with its label |
+| `Lane`, `Lanes`, `EmptyLane` | One coin in a race: logo, line pattern, change. Used to pick, swap or remove coins |
 | `Facts` | Small set of labelled numbers |
 | `Standings` | Ranked list of coins |
 | `MarketMap` | The whole market by size |
@@ -68,7 +69,9 @@ One family, Archivo.
 
 ## Words
 
+- The home page says what CoinX is before anything else.
 - The headline is the answer: "Ethereum is ahead", not "Comparison".
+- Choices come before their result: coin pickers sit above the track, where they can be seen without scrolling.
 - Short, plain sentences. No long dashes.
 - Racing words belong in headlines. Labels, buttons and errors use the normal word.
 - Errors say what happened and what to do next.

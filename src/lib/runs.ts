@@ -4,6 +4,8 @@ import { weekOf, type MarketCoin } from './market'
 
 export const STEPS = 168
 export const LAST = STEPS - 1
+/** Lines are told apart by pattern, not colour. */
+export const DASHES = [[], [12, 7], [3, 6], [18, 6, 3, 6]]
 
 /** One line on a track: where the coin stands against its own starting price, moment by moment. */
 export interface Runner {
@@ -57,7 +59,8 @@ export function useHistory(coins: Named[], days: number, measure: Measure = 'pri
   useEffect(() => {
     if (!list.length) return
     let on = true
-    Promise.all(list.map((c) => gecko<History>(`/coins/${encodeURIComponent(c.id)}/market_chart?vs_currency=usd&days=${days}`, 5 * 60_000)))
+    let again: ReturnType<typeof setTimeout> | undefined
+    Promise.all(list.map((c) => gecko<History>(`/coins/${encodeURIComponent(c.id)}/market_chart?vs_currency=usd&days=${days}`, days > 7 ? 60 * 60_000 : 5 * 60_000)))
       .then((answers) => {
         if (!on) return
         const series = answers.map((a) => a.data[measure].filter((p) => p[1] > 0))
@@ -70,14 +73,43 @@ export function useHistory(coins: Named[], days: number, measure: Measure = 'pri
           runners: list.map((c, i) => { const values = resample(series[i], from, to); return { ...c, values, run: toRun(values) } }),
         })
       })
-      .catch((error: Error) => { if (on) setResult({ key, from: 0, to: 0, runners: EMPTY, error: error.message }) })
-    return () => { on = false }
+      .catch((error: Error) => {
+        if (!on) return
+        setResult({ key, from: 0, to: 0, runners: EMPTY, error: error.message })
+        // Coins that did load are kept, so every new try asks for less.
+        again = setTimeout(() => setAttempt((n) => n + 1), 15_000)
+      })
+    return () => { on = false; clearTimeout(again) }
   }, [key, list, days, measure, attempt])
   const ready = result?.key === key ? result : null
   return { runners: ready?.runners ?? EMPTY, from: ready?.from ?? 0, to: ready?.to ?? 0, error: ready?.error ?? null, retry: () => setAttempt((n) => n + 1) }
 }
 
-export const momentText = (from: number, to: number, step: number) => {
+export const front = (runners: Runner[], step: number) =>
+  runners.reduce<Runner | null>((best, r) => (!best || r.run[step] > best.run[step] ? r : best), null)
+
+/** What happened on the way: who was in front for how long, and the worst fall of each coin. */
+export function raceStory(runners: Runner[], step: number) {
+  const ahead = new Map(runners.map((r) => [r.id, 0]))
+  let changes = 0
+  let before: string | null = null
+  for (let s = 1; s <= step; s++) {
+    const id = front(runners, s)?.id
+    if (!id) break
+    ahead.set(id, ahead.get(id)! + 1)
+    if (before && before !== id) changes++
+    before = id
+  }
+  const fall = new Map(runners.map((r) => {
+    let top = r.values[0]
+    let worst = 0
+    for (let s = 0; s <= step; s++) { top = Math.max(top, r.values[s]); worst = Math.min(worst, r.values[s] / top - 1) }
+    return [r.id, worst * 100]
+  }))
+  return { changes, fall, ahead: new Map([...ahead].map(([id, n]) => [id, step > 0 ? (n / step) * 100 : 0])) }
+}
+
+export const momentText =(from: number, to: number, step: number) => {
   const options: Intl.DateTimeFormatOptions = to - from > 40 * 86_400_000
     ? { day: 'numeric', month: 'short', year: 'numeric' }
     : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }

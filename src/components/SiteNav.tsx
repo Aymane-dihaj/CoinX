@@ -5,8 +5,9 @@ import { openSearch } from './CoinSearch'
 
 const LINKS = [
   ['/dashboard', 'Dashboard'],
-  ['/portfolio', 'Portfolio'],
   ['/compare', 'Compare'],
+  ['/play', 'Play'],
+  ['/portfolio', 'Portfolio'],
   ['/saved', 'Saved'],
   ['/alerts', 'Alerts'],
   ['/latest_news', 'News'],

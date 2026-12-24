@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent, type Ref } from 'react'
 import { percent } from '@/lib/format'
-import { LAST, type Runner } from '@/lib/runs'
+import { DASHES, LAST, type Runner } from '@/lib/runs'
 import { cn } from '@/lib/utils'
 
 const INK = '#171200'
 const FONT = '"Archivo Variable", sans-serif'
-// Main lines are told apart by pattern, not colour, and each carries its logo at the front.
-const DASHES = [[], [12, 7], [3, 6], [18, 6, 3, 6]]
 
 export interface TrackHandle { setHead: (step: number) => void }
 
