@@ -1,21 +1,25 @@
+// Reads a CSS variable and still supports Tailwind's /50 opacity syntax.
+const token = (name) => `color-mix(in srgb, var(--${name}) calc(<alpha-value> * 100%), transparent)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        themeColor: '#FFD700',
-        softDark: '#111111',
+        track: token('track'),
+        under: token('under'),
+        pale: token('pale'),
+        ink: token('ink'),
+        'ink-soft': token('ink-soft'),
+        background: token('background'),
+        foreground: token('foreground'),
+        popover: { DEFAULT: token('popover'), foreground: token('popover-foreground') },
+        muted: { DEFAULT: token('muted'), foreground: token('muted-foreground') },
+        border: 'var(--border)',
+        ring: token('ring'),
       },
-      boxShadow: {
-        phoneShadow: '0px 0px 0px yellow, 0 1px 2px rgba(204, 204, 204, 1)',
-      },
-      fontFamily: {
-        sora: ['Sora', 'sans-serif']
-      }
+      fontFamily: { sans: ['"Archivo Variable"', 'sans-serif'] },
     },
   },
   plugins: [],
